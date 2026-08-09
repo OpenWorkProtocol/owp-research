@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>the briefing room — owp-research</title>
+<style>
+  /* The dossier: research reads as a document, and decisions are made inside
+     it — at the exact place in the brief where their context lives. No cards,
+     no tabs, no dashboard. One scroll, like the report it will become.
+
+     At corpus scale the document gains four instruments, all typographic:
+     a STANDFIRST (the three questions a desk actually opens with — where does
+     this stand, what is contested, what have we not covered), a READING GAUGE
+     (what the shelf holds against what we have read), a COLLATION (two sources
+     set side by side with their quotes, which is what a contradiction actually
+     looks like on paper), and a COLOPHON (the wire vocabulary, for the operator
+     who wants it). Nothing becomes a widget. */
+  :root {
+    --page:#fbfaf7; --ink:#1c1c1a; --soft:#55544e; --faint:#6f6d63;
+    --hair:#d9d6cc; --accent:#7a2e2e; --accent-soft:#f6e9e7;
+    --decide:#7a6019; --decide-soft:#faf3df; --settled:#2a5747; --settled-soft:#e7f0ec;
+    --hold:#4a4a6a; --hold-soft:#ecebf3;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --page:#191813; --ink:#e9e6dc; --soft:#b3b0a3; --faint:#918e82;
+      --hair:#33312a; --accent:#e09a80; --accent-soft:#2a1e1a;
+      --decide:#e5c069; --decide-soft:#2a2414; --settled:#9ccfb7; --settled-soft:#1a2620;
+      --hold:#a8a6c6; --hold-soft:#20202c; }
+  }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--page); color:var(--ink); font-family:var(--serif);
+    font-size:18px; line-height:1.75; -webkit-font-smoothing:antialiased; }
+  .sheet { max-width:720px; margin:0 auto; padding:56px 24px 120px; }
+  .stamp { font-family:var(--mono); font-size:10.5px; letter-spacing:.22em;
+    text-transform:uppercase; color:var(--faint); display:flex; justify-content:space-between;
+    border-bottom:1px solid var(--ink); padding-bottom:8px; gap:16px; }
+  #stamp-right { text-align:right; white-space:nowrap; }
+  #stamp-right.off { color:var(--accent); }
+  h1 { font-size:2.1rem; font-weight:500; letter-spacing:-.015em; margin:26px 0 2px; }
+  .epigraph { font-size:.95rem; color:var(--faint); font-style:italic; }
+  .standfirst { font-size:1.05rem; color:var(--soft); margin-top:12px; }
+  .standfirst b { color:var(--ink); font-weight:600; font-style:normal; }
+  .standfirst .steady { font-style:italic; color:var(--faint); font-size:.95rem; display:block; margin-top:4px; }
+
+  /* the surface did not answer: say so where it cannot be missed, and say
+     how old the page in front of you is. Never let stale read as live. */
+  .banner { border:1px solid var(--accent); border-width:1px 0; background:var(--accent-soft);
+    padding:12px 16px; margin:22px 0 0; font-size:15.5px; display:flex; gap:14px;
+    align-items:baseline; flex-wrap:wrap; }
+  .banner b { color:var(--accent); }
+
+  /* the contents page of a brief — not tabs, not a sidebar */
+  .contents { margin-top:30px; border-top:1px solid var(--hair); padding-top:12px; }
+  .contents ol { list-style:none; padding:0; margin:0; }
+  .contents li { display:flex; gap:10px; align-items:baseline; font-size:15.5px; padding:2px 0; }
+  .contents .cref { font-family:var(--mono); font-size:11px; letter-spacing:.1em;
+    color:var(--accent); min-width:66px; }
+  .contents a { color:var(--ink); text-decoration:none; border-bottom:1px solid transparent; }
+  .contents a:hover, .contents a:focus-visible { border-bottom-color:var(--ink); }
+  .contents .leader { flex:1; border-bottom:1px dotted var(--hair); min-width:14px; }
+  .contents .need { font-family:var(--mono); font-size:10px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--faint); white-space:nowrap; }
+  .contents .need.hot { color:var(--decide); }
+
+  .study { margin-top:48px; scroll-margin-top:16px; }
+  .study + .study { border-top:1px double var(--hair); padding-top:40px; }
+  .refline { font-family:var(--mono); font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--accent); }
+  .refline .st { color:var(--faint); }
+  h2 { font-size:1.45rem; font-weight:500; margin:6px 0 2px; }
+  .intent { color:var(--soft); font-style:italic; }
+  .status { margin:16px 0; padding-left:16px; border-left:3px solid var(--accent); }
+  .status b { font-family:var(--mono); font-size:10px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--accent); display:block; }
+  .status small { color:var(--faint); display:block; }
+  h3 { font-family:var(--mono); font-size:10.5px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--faint); font-weight:600; margin:30px 0 8px; }
+
+  /* the reading gauge — what the shelf holds against what we have read */
+  .gauge { margin:18px 0 6px; }
+  .rule { height:4px; background:repeating-linear-gradient(90deg,var(--hair) 0 1px,transparent 1px 4px); }
+  .rule i { display:block; height:4px; background:var(--accent); }
+  .gauge .legend { font-family:var(--mono); font-size:10.5px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--faint); margin-top:6px;
+    display:flex; gap:14px; flex-wrap:wrap; }
+  .gauge .legend b { color:var(--ink); font-weight:600; }
+  .stale { font-size:14.5px; color:var(--accent); font-style:italic; margin-top:7px; }
+
+  /* decisions live IN the document */
+  .fork { background:var(--decide-soft); border:1px solid var(--decide);
+    border-width:1px 0; padding:18px 20px; margin:22px -20px; }
+  .fork .asked { font-family:var(--mono); font-size:10px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--decide); display:flex; justify-content:space-between;
+    gap:12px; margin-bottom:6px; }
+  .fork .q { font-weight:600; }
+  .fork .consequence { font-size:14.5px; font-style:italic; color:var(--soft); margin-top:6px; }
+  .fork .opt { margin:14px 0 0; padding-left:14px; }
+  .fork .oid { font-family:var(--mono); font-size:11px; color:var(--decide); margin-right:6px; }
+  .fork .tr { font-style:italic; color:var(--soft); font-size:15.5px; }
+  .fork .ev { font-size:14.5px; color:var(--soft); margin:2px 0 0 18px; }
+  .fork .ev li { margin:0; }
+  .fork .choose { margin-top:6px; }
+
+  /* a contradiction is not a list of options — it is two sources set side by
+     side, which is exactly how it would be set in print */
+  .collation { display:grid; grid-template-columns:1fr 1fr; gap:0 24px; margin:14px 0 4px; }
+  @media (max-width:640px) { .collation { grid-template-columns:1fr; gap:22px; } }
+  .side { border-top:2px solid var(--decide); padding-top:9px; }
+  .side .head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+  .side .val { font-size:1.15rem; font-weight:600; }
+  .side .grade { font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--decide); }
+  .side .src { font-size:15px; color:var(--soft); }
+  .side blockquote { font-size:15px; font-style:italic; color:var(--soft);
+    border-left:2px solid var(--hair); padding-left:11px; margin:8px 0; }
+  .side .cite { font-family:var(--mono); font-size:10px; letter-spacing:.04em; color:var(--faint); word-break:break-word; }
+  .side .flag { font-family:var(--mono); font-size:10px; letter-spacing:.06em; color:var(--accent); }
+  .side .choose { margin-top:10px; }
+  .neither { font-size:15px; color:var(--soft); font-style:italic; margin-top:12px;
+    display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+
+  .settled { background:var(--settled-soft); border-left:3px solid var(--settled);
+    padding:10px 16px; margin:14px 0; font-size:16px; }
+  .settled b { font-family:var(--mono); font-size:10px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--settled); display:block; }
+  .settled .prov { font-family:var(--mono); font-size:10px; letter-spacing:.06em;
+    color:var(--faint); text-transform:uppercase; display:block; margin-top:4px; }
+  .held { background:var(--hold-soft); border-left:3px solid var(--hold);
+    padding:10px 16px; margin:18px 0; font-size:16px; }
+  .held b { font-family:var(--mono); font-size:10px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--hold); display:block; }
+  .held dl { display:grid; grid-template-columns:auto 1fr; gap:2px 14px; margin:8px 0 0; font-size:15px; }
+  .held dt { font-family:var(--mono); font-size:9.5px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--faint); padding-top:5px; }
+  .held dd { margin:0; color:var(--soft); }
+
+  table { width:100%; border-collapse:collapse; font-size:15px; margin:8px 0; }
+  th { font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--faint); text-align:left; font-weight:600; padding:4px 10px 4px 0; border-bottom:1px solid var(--hair); }
+  td { padding:6px 10px 6px 0; border-bottom:1px solid var(--hair); vertical-align:top; }
+  td.num { font-family:var(--mono); font-size:11px; color:var(--faint); white-space:nowrap; }
+  .cred { font-family:var(--mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+  .cred.primary { color:var(--settled); } .cred.secondary { color:var(--decide); } .cred.low { color:var(--accent); }
+  .cite { font-family:var(--mono); font-size:10px; letter-spacing:.04em; color:var(--faint); }
+  .ledger li { margin:5px 0; font-size:15.5px; }
+  .why, .said { color:var(--soft); font-style:italic; }
+  .ledger .cont { font-family:var(--mono); font-size:10px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--faint); }
+  .record { font-size:15.5px; }
+  .record ul { margin:2px 0 10px 20px; color:var(--soft); }
+  .record .files { font-family:var(--mono); font-size:11px; color:var(--faint); }
+
+  .marginal { font-size:15px; color:var(--soft); border-top:1px solid var(--hair);
+    padding:8px 0; display:flex; gap:14px; align-items:baseline; }
+  .marginal .who { font-family:var(--mono); font-size:10px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--faint); min-width:78px; flex:none; }
+  .marginal .when { font-family:var(--mono); font-size:10px; color:var(--faint); flex:none; }
+  .marginal.pending .who { color:var(--decide); }
+
+  a { color:inherit; }
+  button { font-family:var(--serif); font-size:15px; background:none; color:var(--ink);
+    border:1px solid var(--ink); border-radius:0; padding:7px 15px; cursor:pointer; line-height:1.2; }
+  button:hover { background:var(--ink); color:var(--page); }
+  button.quiet { border-color:var(--hair); color:var(--soft); }
+  button.quiet:hover { border-color:var(--ink); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  label.field { display:flex; gap:10px; align-items:baseline; flex:1; min-width:220px; }
+  label.field span { font-family:var(--mono); font-size:9.5px; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--faint); flex:none; }
+  input { font-family:var(--serif); font-size:15.5px; background:none; color:var(--ink);
+    border:none; border-bottom:1px solid var(--hair); padding:7px 2px; flex:1; min-width:120px; outline:none; }
+  input:focus { border-bottom-color:var(--ink); }
+  input::placeholder { color:var(--faint); opacity:1; font-style:italic; }
+  .inkline { display:flex; gap:12px; align-items:baseline; margin:10px 0; flex-wrap:wrap; }
+  .verdicts { display:flex; gap:12px; margin-top:14px; align-items:baseline; flex-wrap:wrap; }
+  .consequence { font-size:14.5px; font-style:italic; color:var(--soft); }
+  .empty { margin-top:70px; color:var(--soft); }
+  .empty h2 { font-style:italic; font-weight:400; }
+  .empty p { margin-top:8px; }
+  .empty code { font-family:var(--mono); font-size:13.5px; background:var(--hair);
+    color:var(--ink); padding:1px 5px; word-break:break-all; }
+  .waiting { margin-top:70px; text-align:center; color:var(--faint); font-style:italic; }
+
+  /* the colophon: the wire vocabulary, for the operator who wants it */
+  .colophon { margin-top:78px; border-top:1px solid var(--ink); padding-top:14px;
+    font-family:var(--mono); font-size:10.5px; line-height:1.9; letter-spacing:.04em; color:var(--faint); }
+  .colophon b { color:var(--soft); font-weight:600; }
+  .colophon dl { display:grid; grid-template-columns:auto 1fr; gap:0 18px; margin:6px 0 0; }
+  .colophon dt { color:var(--soft); text-transform:uppercase; letter-spacing:.14em; }
+  .colophon dd { margin:0; word-break:break-word; }
+  #flash { position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
+    background:var(--ink); color:var(--page); padding:9px 20px; font-size:14.5px;
+    display:none; max-width:min(560px,calc(100vw - 32px)); box-shadow:0 2px 14px rgba(0,0,0,.2); }
+  #flash .code { font-family:var(--mono); font-size:9.5px; letter-spacing:.12em; opacity:.6; margin-left:10px; }
+
+  /* a brief is a thing you print and carry into the meeting */
+  @media print {
+    :root { --page:#fff; --ink:#000; --soft:#333; --faint:#555; --hair:#bbb;
+      --accent:#000; --accent-soft:#fff; --decide:#000; --decide-soft:#fff;
+      --settled:#000; --settled-soft:#fff; --hold:#000; --hold-soft:#fff; }
+    body { font-size:11pt; }
+    .sheet { max-width:none; padding:0; }
+    button, input, label.field, .inkline, .verdicts, #flash, .banner { display:none !important; }
+    .fork, .side, .settled, .held, .study { break-inside:avoid; }
+    a[href^="http"]::after { content:" ⟨" attr(href) "⟩"; font-size:8pt; color:#555; word-break:break-all; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="stamp"><span>owp-research · the briefing room</span><span id="stamp-right">opening…</span></div>
+  <h1>The brief</h1>
+  <p class="epigraph" id="epigraph"></p>
+  <p class="standfirst" id="standfirst">Reading the desk…</p>
+  <div id="banner"></div>
+  <div id="contents"></div>
+  <div id="standing"></div>
+  <main id="main"><div class="waiting">Reading the desk…</div></main>
+  <footer class="colophon" id="colophon"></footer>
+</div>
+<div id="flash" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = n => Number(n).toLocaleString();
+// Coarse on purpose: the page re-paints only when something changed, and an
+// elapsed label that ticks every second would repaint over the reader. Two
+// forms, because English needs both — a LENGTH ("open for 3h") and a MOMENT
+// ("decided 3h ago"); one function serving both reads wrong in one of them.
+const dur = s => s < 90 ? 'under a minute' : s < 5400 ? Math.round(s / 60) + 'm' : s < 172800 ? Math.round(s / 3600) + 'h' : Math.round(s / 86400) + 'd';
+const elapsedSince = iso => Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 1000));
+const when = iso => (elapsedSince(iso) < 90 ? 'just now' : dur(elapsedSince(iso)) + ' ago');
+const clock = d => d.toTimeString().slice(0, 5);
+// Catalog entries carry whatever the fetching client recorded; only ordinary
+// web links become links.
+const href = u => (/^https?:\/\//i.test(String(u ?? '')) ? String(u) : '');
+const link = (u, text) => (href(u) ? `<a href="${esc(href(u))}" target="_blank" rel="noreferrer noopener">${esc(text ?? u)}</a>` : esc(text ?? ''));
+const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
+
+// ---- the wire's words, in the desk's ----------------------------------------
+// The protocol's state names are the protocol's business (§3). What the reader
+// sees is what the state MEANS on a research desk — with the wire word kept on
+// hover, because an operator who wants the vocabulary has the colophon and this.
+const STATE_WORDS = {
+  in_progress: 'reading',
+  todo: 'queued — nothing has picked it up',
+  parked: 'held',
+  review: 'awaiting your read',
+  proposed: 'a candidate, awaiting admission',
+};
+// This deployment's continuation vocabulary (types/registry.md), said plainly.
+const CONTINUATION_WORDS = {
+  'record-only': 'closed for good',
+  reframe: 're-framed — the fork is re-run',
+  'dig-deeper': 'sent back for more evidence',
+  'drop-source': 'the source goes; the thread continues',
+};
+// §16 error codes are protocol. What they MEAN to a reader is ours.
+const ERROR_WORDS = {
+  VALIDATION: 'The surface refused that as malformed — nothing changed.',
+  NOT_FOUND: 'That is no longer on the desk. The brief has moved on.',
+  CONFLICT: 'Something else got there first.',
+  STATE: 'The brief has moved on since this was set. Re-reading it now.',
+  FORBIDDEN: 'The reading room may read and decide; that action needs other authority.',
+  SESSION_REQUIRED: 'That is a session’s action, not the reading room’s.',
+  UNAUTHENTICATED: 'The surface would not take our credentials.',
+  UNKNOWN_VERB: 'This surface does not implement that — see the colophon.',
+  UNSUPPORTED_VERSION: 'This surface speaks a protocol revision we do not — see the colophon.',
+  SURFACE_UNREACHABLE: 'The surface did not answer.',
+  OFFLINE: 'The surface did not answer.',
+};
+
+const requestKey = () => globalThis.crypto?.randomUUID?.() || `ui-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+async function call(verb, args) {
+  let res;
+  try {
+    const headers = { 'content-type': 'application/json' };
+    if (!['attention','portfolio','work.view','sessions','session.view','surface.describe','policy.applicable','knowledge.query','work.get'].includes(verb)) headers['idempotency-key'] = requestKey();
+    const signal = globalThis.AbortSignal?.timeout?.(10000);
+    res = await fetch('/v0/' + verb, { method: 'POST', headers, body: JSON.stringify(args || {}), ...(signal ? { signal } : {}) });
+  } catch (e) {
+    const err = new Error(e.message); err.code = 'OFFLINE'; throw err;
+  }
+  const p = await res.json();
+  if (!p.ok) { const err = new Error(p.error.message); err.code = p.error.code; throw err; }
+  return p.result;
+}
+function flash(message, code) {
+  const f = $('#flash');
+  f.innerHTML = esc(message) + (code ? `<span class="code">${esc(code)}</span>` : '');
+  f.style.display = 'block';
+  clearTimeout(f._t); f._t = setTimeout(() => { f.style.display = 'none'; }, 4200);
+}
+async function act(fn, ok) {
+  try { await fn(); if (ok) flash(ok); await load(true); }
+  catch (e) { flash(ERROR_WORDS[e.code] || e.message, e.code); if (e.code === 'STATE' || e.code === 'NOT_FOUND' || e.code === 'CONFLICT') await load(true); }
+}
+
+const state = {
+  studies: [], describe: null, sessions: {}, actor: null,
+  at: null,              // when the desk last answered
+  offline: false,        // the last read failed
+  truncated: false,      // the attention queue had more than we asked for
+};
+
+// ---- reading the desk -------------------------------------------------------
+
+const PAGE = 200;   // §15 is bounded on purpose; ask for a page and say so if there is more
+
+async function load(force) {
+  try {
+    if (!state.describe) { try { state.describe = await call('surface.describe'); } catch { state.describe = null; } }
+    state.actor = state.describe?.authority?.actor ?? null;
+    const [portfolio, attention, sessions] = await Promise.all([
+      call('portfolio'),
+      call('attention', { limit: PAGE }),
+      call('sessions', { include_ended: true }).catch(() => null),
+    ]);
+    state.sessionsKnown = Array.isArray(sessions);
+    state.sessions = Object.fromEntries((sessions || []).map(s => [s.id, s]));
+    const rows = Array.isArray(attention) ? attention : (attention.rows || []);
+    state.truncated = !Array.isArray(attention) && !!attention.more;
+    // Health rows carry the observations the deliverable itself cannot: chiefly
+    // `unreconciled` — the shelf has grown past what this brief has read. The
+    // decision rows carry the surface's own elapsed clock for an open fork.
+    const health = {}, waiting = {};
+    for (const r of rows) {
+      if (r.kind === 'health') (health[r.target] = health[r.target] || []).push(r);
+      if (r.kind === 'decision' && r.detail?.question) waiting[r.target + '#' + r.detail.question] = r.elapsed_s;
+    }
+    const desk = [];
+    for (const p of portfolio) {
+      // Every open state reaches the brief. A study nobody has picked up and a
+      // candidate nobody has admitted are exactly the things that go quiet.
+      for (const [group, list] of Object.entries({
+        in_flight: p.in_flight, review: p.review, parked: p.parked, todo: p.todo, proposed: p.proposed,
+      })) for (const d of list || []) desk.push({ project: p, group, ref: d.ref });
+    }
+    const views = await Promise.all(desk.map(d => Promise.all([
+      call('work.view', { ref: d.ref }),
+      call('policy.applicable', { ref: d.ref }).catch(() => []),
+    ])));
+    state.studies = desk.map((d, i) => ({
+      project: d.project, ref: d.ref, health: health[d.ref] || [], waiting,
+      view: views[i][0], policies: views[i][1] || [],
+    })).sort(order);
+    state.at = new Date();
+    state.offline = false;
+  } catch (e) {
+    state.offline = true;
+    if (!state.at) { state.error = ERROR_WORDS[e.code] || e.message; state.errorCode = e.code; }
+  }
+  render(force);
+}
+
+// What needs the reader comes first — a brief is ordered by what is owed, not
+// by when it was filed. Within a rank, the oldest debt leads.
+const rank = s => (openForks(s).length ? 0
+  : s.view.deliverable.state === 'review' ? 1
+  : s.view.deliverable.state === 'parked' ? 2
+  : s.view.deliverable.state === 'in_progress' ? 3
+  : s.view.deliverable.state === 'proposed' ? 4 : 5);
+const order = (a, b) => rank(a) - rank(b) || waitedFor(b) - waitedFor(a) || (a.ref < b.ref ? -1 : 1);
+const waitedFor = s => Math.max(0, ...openForks(s).map(q => elapsed(s, q)), 0);
+
+// §7.4: a client must be able to tell a session id from a client identity, and
+// §12.6 routes the two directions of a question oppositely. A session's question
+// is a fork the reader owes an answer to; the reader's own question is one the
+// STUDY owes an answer to, and it must never come back as something to decide.
+// (`work.view`'s open_questions now carry `direction` — this world's finding
+// R-6, closed in §12.6 — but the WORKLOG events a dossier renders as rulings
+// and marginalia carry no such mark, so one rule serves both reads: resolve the
+// actor against the fleet projection.)
+//
+// If that projection is unavailable, fail toward SHOWING the decision: a fork
+// wrongly rendered costs the reader a second of confusion, and a fork wrongly
+// hidden is a study going down the wrong path for six hours, which is the one
+// outcome this desk exists to prevent.
+const isSession = actor => (state.sessionsKnown ? !!state.sessions[actor] : actor !== state.actor);
+const openForks = s => (s.view.open_questions || []).filter(q => isSession(q.actor));
+const openAsks = s => (s.view.open_questions || []).filter(q => !isSession(q.actor));
+const elapsed = (s, q) => s.waiting[s.ref + '#' + q.seq] ?? Math.max(0, Math.floor((Date.now() - Date.parse(q.at)) / 1000));
+
+function whoLabel(actor) {
+  if (!actor) return '';
+  if (state.actor && actor === state.actor) return 'you';
+  return state.sessions[actor] ? 'the study' : actor;
+}
+const whoTitle = actor => {
+  const s = state.sessions[actor];
+  return s ? `${s.id} · ${s.tool} on ${s.host}${s.status === 'ended' ? ' (ended)' : ''}` : String(actor ?? '');
+};
+
+// ---- the standfirst: the three questions a research desk opens with ---------
+// Where does this stand, what is contested, and what have we NOT covered.
+
+function shelvesOf(s) { return s.view.deliverable.links?.catalog || []; }
+
+function digest() {
+  const forks = state.studies.reduce((n, s) => n + openForks(s).length, 0);
+  const oldest = Math.max(0, ...state.studies.map(waitedFor));
+  const by = st => state.studies.filter(s => s.view.deliverable.state === st).length;
+  const shelves = state.studies.flatMap(s => shelvesOf(s).map(c => ({ ...c, ref: s.ref })))
+    .filter(c => typeof c.coverage === 'number')
+    .sort((a, b) => a.coverage - b.coverage);
+  const asks = state.studies.reduce((n, s) => n + openAsks(s).length, 0);
+  return { forks, oldest, asks, thinnest: shelves[0], reading: by('in_progress'), review: by('review'),
+    held: by('parked'), queued: by('todo'), candidates: by('proposed') };
+}
+
+function standfirst() {
+  if (!state.studies.length) return state.offline ? 'The desk could not be read.' : 'Nothing is open on this desk.';
+  const d = digest();
+  const out = [];
+  out.push(d.forks
+    ? `<b>${plural(d.forks, 'decision waits', 'decisions wait')} on you</b> — the oldest for ${dur(d.oldest)}.`
+    : `<b>Nothing is contested.</b> No decision is waiting on you.`);
+  const standing = [
+    d.reading && `${plural(d.reading, 'study is', 'studies are')} reading`,
+    d.review && `${num(d.review)} awaiting your read`,
+    d.held && `${num(d.held)} held`,
+    d.queued && `${num(d.queued)} queued`,
+    d.candidates && `${plural(d.candidates, 'candidate', 'candidates')} awaiting admission`,
+  ].filter(Boolean);
+  if (standing.length) out.push(standing.join(', ').replace(/, ([^,]*)$/, ' and $1') + '.');
+  out.push(d.thinnest
+    ? `Least covered: <b>${esc(d.thinnest.shelf)}</b> — ${plural(Number(d.thinnest.unread ?? 0), 'source', 'sources')} still unread of ${num(d.thinnest.entries ?? 0)}${d.thinnest.thinnest ? `, thinnest on <b>${esc(d.thinnest.thinnest)}</b>` : ''}.`
+    : `No shelf is attached to this desk yet — coverage is unmeasured.`);
+  let html = out.join(' ');
+  if (d.forks && d.reading) html += `<span class="steady">Nothing stops while you decide — the studies keep reading everything the answers do not touch.</span>`;
+  else if (d.asks) html += `<span class="steady">${plural(d.asks, 'question you asked is', 'questions you asked are')} still with the desk.</span>`;
+  return html;
+}
+
+// The contents page: one line per study, what it is, and what it owes you.
+function contents() {
+  if (state.studies.length < 2) return '';
+  const need = s => {
+    const f = openForks(s).length;
+    if (f) return { text: `${num(f)} to decide · ${dur(waitedFor(s))}`, hot: true };
+    const d = s.view.deliverable;
+    if (d.state === 'review') return { text: 'awaiting your read', hot: true };
+    if (d.state === 'proposed') return { text: 'admit or decline', hot: true };
+    if (d.state === 'parked') return { text: 'held', hot: false };
+    if (d.state === 'todo') return { text: 'queued', hot: false };
+    const c = shelvesOf(s)[0];
+    return { text: c && typeof c.coverage === 'number' ? `${c.coverage}% read` : 'reading', hot: false };
+  };
+  return `<section class="contents"><ol>${state.studies.map(s => {
+    const n = need(s);
+    return `<li><span class="cref">${esc(s.ref)}</span>
+      <a href="#${esc(s.ref)}">${esc(s.view.deliverable.title)}</a>
+      <span class="leader"></span><span class="need${n.hot ? ' hot' : ''}">${esc(n.text)}</span></li>`;
+  }).join('')}</ol></section>`;
+}
+
+// ---- the reading gauge: the shelf, by reference, and what is left of it ----
+function gauge(links, health) {
+  const shelves = links?.catalog || [];
+  if (!shelves.length) return '';
+  const stale = (health || []).filter(h => h.action === 'reconcile' && h.detail?.link_type === 'catalog');
+  return shelves.map(c => {
+    const read = Number(c.coverage ?? 0);
+    return `<div class="gauge">
+      <div class="rule"><i style="width:${Math.max(0, Math.min(100, read))}%"></i></div>
+      <div class="legend">
+        <span>shelf <b>${esc(c.shelf || '—')}</b></span>
+        ${c.unread != null ? `<span><b>${num(c.unread)}</b> unread</span>` : ''}
+        <span><b>${num(c.read ?? 0)}</b> of <b>${num(c.entries ?? 0)}</b> read</span>
+        <span><b>${read}%</b> covered</span>
+        ${c.thinnest ? `<span>thinnest: <b>${esc(c.thinnest)}</b></span>` : ''}
+      </div>
+      ${stale.length ? `<div class="stale">The shelf has grown past this brief — sources were catalogued ${dur(stale[0].elapsed_s)} after the last word written here.</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ---- a contradiction, set as a collation ----
+const isCollation = q => (q.body?.options || []).some(o => (o.evidence || []).some(e => e && e.catalog_id));
+
+function side(ref, seq, o) {
+  const e = (o.evidence || [])[0] || {};
+  return `<div class="side">
+    <div class="head"><span class="val">${esc(o.label)}</span><span class="grade">${esc(e.grade || '')}</span></div>
+    <div class="src">${esc(e.publisher || '')}${e.source_class ? ` · ${esc(e.source_class)}` : ''}
+      <span class="cred ${esc(e.credibility || '')}">${esc(e.credibility || '')}</span></div>
+    ${e.quote ? `<blockquote>${esc(e.quote)}</blockquote>` : ''}
+    ${o.tradeoff ? `<div class="tr">${esc(o.tradeoff)}</div>` : ''}
+    ${e.flags ? `<div class="flag">${esc([].concat(e.flags).join(' · '))}</div>` : ''}
+    <div class="cite" title="catalog id — it resolves in the shelf next quarter">${esc(e.catalog_id || '')}${e.doi ? ` · doi ${esc(e.doi)}` : ''}${e.corroboration != null ? ` · ${num(e.corroboration)} corroborating` : ''}
+      ${href(e.url) ? `<br>${link(e.url)}` : ''}</div>
+    <div class="choose"><button data-do="answer" data-ref="${esc(ref)}" data-q="${seq}" data-choice="${esc(o.id)}">Take this one</button></div>
+  </div>`;
+}
+
+// What happens if you do nothing — stated on the card, because that is the one
+// thing an operator cannot infer and the protocol's whole promise (§1).
+function consequence(s, q) {
+  const d = s.view.deliverable;
+  if (d.park?.cause === 'decision' && (!d.park.question || d.park.question === q.seq)) {
+    return 'Nothing moves here until you decide — the study is held on this one.';
+  }
+  if (d.state === 'in_progress') return 'The study is still reading everything this answer does not touch.';
+  if (d.state === 'review') return 'The study has stopped at review; this is still owed an answer.';
+  return 'No session is holding this study; the answer is still owed.';
+}
+
+function forks(s) {
+  const ref = s.ref;
+  let h = '';
+  for (const q of openForks(s)) {
+    const b = q.body || {};
+    const opts = b.options || [];
+    const head = `<div class="asked"><span>asked by the study</span><span>open ${esc(dur(elapsed(s, q)))}</span></div>`;
+    const tail = `<div class="inkline">
+        <label class="field"><span>or rule it yourself</span>
+          <input data-in="text" data-submit="answer-free" placeholder="in your own words" aria-label="Rule this fork in your own words"></label>
+        <button data-do="answer-free" data-ref="${esc(ref)}" data-q="${q.seq}">Rule</button>
+        <button class="quiet" data-do="redirect" data-ref="${esc(ref)}" data-q="${q.seq}"
+          title="Sends it back with your reason. The study re-runs the fork with new options.">Wrong question ↪</button>
+      </div>`;
+    if (isCollation(q)) {
+      const pair = opts.filter(o => (o.evidence || []).length).slice(0, 2);
+      const rest = opts.filter(o => !(o.evidence || []).length);
+      h += `<div class="fork" data-ref="${esc(ref)}">
+        ${head}
+        <div class="q">${esc(b.prompt || '')}</div>
+        <div class="consequence">${esc(consequence(s, q))}</div>
+        <div class="collation">${pair.map(o => side(ref, q.seq, o)).join('')}</div>
+        ${rest.map(o => `<div class="neither"><span>${esc(o.label)}${o.tradeoff ? ` — ${esc(o.tradeoff)}` : ''}</span>
+          <button class="quiet" data-do="answer" data-ref="${esc(ref)}" data-q="${q.seq}" data-choice="${esc(o.id)}">Take it</button></div>`).join('')}
+        ${tail}
+      </div>`;
+      continue;
+    }
+    h += `<div class="fork" data-ref="${esc(ref)}">
+      ${head}
+      <div class="q">${esc(b.prompt || '')}</div>
+      <div class="consequence">${esc(consequence(s, q))}</div>
+      ${opts.map(o => `<div class="opt">
+        <span class="oid">${esc(o.id)}</span><b>${esc(o.label)}</b>
+        ${o.tradeoff ? `<span class="tr"> — ${esc(o.tradeoff)}</span>` : ''}
+        ${(o.evidence || []).length
+          ? `<ul class="ev">${o.evidence.map(e => `<li>${esc(e.claim)}${e.catalog_id ? ` <span class="cite">${esc(e.catalog_id)}</span>` : ''}</li>`).join('')}</ul>`
+          : `<div class="ev"><i>No evidence offered for this one.</i></div>`}
+        <div class="choose"><button data-do="answer" data-ref="${esc(ref)}" data-q="${q.seq}" data-choice="${esc(o.id)}">Take ${esc(o.id)}</button></div>
+      </div>`).join('')}
+      ${tail}
+    </div>`;
+  }
+  return h;
+}
+
+// Decisions of record: what was decided, on what, and when — resolved back to
+// the option's own words. "Settled: A" is not traceable in October; this is.
+function decided(s) {
+  const log = s.view.worklog || [];
+  const questions = new Map(log.filter(e => e.kind === 'question').map(e => [e.seq, e]));
+  const rows = [];
+  for (const e of log) {
+    if (e.kind !== 'answer') continue;
+    const q = questions.get(e.body?.question);
+    if (q && !isSession(q.actor)) continue;    // the study answering YOU is marginalia, not a ruling
+    const chosen = (q?.body?.options || []).find(o => o.id === e.body?.choice);
+    const headline = chosen ? chosen.label : (e.body?.text || e.body?.choice || 'decided');
+    rows.push(`<div class="settled"><b>decided</b>${esc(headline)}
+      ${chosen && e.body?.text ? `<span class="said">${esc(e.body.text)}</span>` : ''}
+      <span class="prov">${esc(whoLabel(e.actor))} · ${esc(when(e.at))} · answer #${esc(e.seq)}${q ? ` to Q#${esc(q.seq)}` : ''}</span></div>`);
+  }
+  return rows.join('');
+}
+
+// ---- the cited set: a handful of catalog ids, never the corpus ----
+function sources(links) {
+  const rows = links?.sources || [];
+  if (!rows.length) return '';
+  return `<h3>Cited from the shelf</h3><table><tr><th>source</th><th>cited for</th><th>grade</th><th>credibility</th></tr>
+    ${rows.map(s => `<tr>
+      <td>${href(s.url) ? link(s.url, s.title || s.url) : esc(s.title || s.id)}
+        ${s.id ? `<br><span class="cite" title="catalog id — it resolves in the shelf next quarter">${esc(s.id)}</span>` : ''}</td>
+      <td>${esc(s.cited_for || '')}</td>
+      <td class="num">${esc(s.grade || '')}</td>
+      <td class="cred ${esc(s.credibility || '')}">${esc(s.credibility || '—')}</td></tr>`).join('')}</table>`;
+}
+
+function ledger(worklog) {
+  const rej = worklog.filter(e => e.kind === 'rejection');
+  if (!rej.length) return '';
+  return `<h3>Tried and rejected</h3><ul class="ledger">${rej.map(e => {
+    const cont = e.body?.continuation;
+    const what = e.body?.what || (e.body?.event ? `the question itself (Q#${e.body.event})` : 'a path');
+    return `<li>${esc(what)} — <span class="why">${esc(e.body?.reason || '')}</span>
+      <span class="cont">${esc(CONTINUATION_WORDS[cont] || cont || '')}</span></li>`;
+  }).join('')}</ul>`;
+}
+
+// The standing rules. Kickoff prompts die by hour five; these do not — so the
+// reader can see what governed every source admitted (§7.6). Desk-wide rules
+// are front matter, stated once; a rule scoped to one study belongs under it.
+// (Restating the same three rules under six studies is how front matter turns
+// into noise, and then nobody reads it at all.)
+function standing() {
+  const seen = new Map();
+  for (const s of state.studies) {
+    for (const p of s.policies) if (p.scope === s.project.key) seen.set(p.id, p);
+  }
+  if (!seen.size) return '';
+  return `<section class="contents"><h3>The rules on this desk</h3><ul class="ledger">${[...seen.values()].map(p =>
+    `<li><span class="cont">${esc(p.type)}</span> ${esc(p.text)}</li>`).join('')}</ul></section>`;
+}
+
+function policies(list, project) {
+  const own = list.filter(p => p.scope !== project);
+  if (!own.length) return '';
+  return `<h3>And for this study alone</h3><ul class="ledger">${own.map(p =>
+    `<li><span class="cont">${esc(p.type)}</span> ${esc(p.text)}</li>`).join('')}</ul>`;
+}
+
+// The completion record in full. Accepting is the one irreversible act in this
+// room, and "what will be true afterwards" is exactly what makes it safe.
+function record(s) {
+  const c = s.view.completion;
+  if (!c) return '';
+  const list = (label, rows, render) => (rows && rows.length)
+    ? `<div><b class="cite">${esc(label)}</b><ul>${rows.map(render).join('')}</ul></div>` : '';
+  return `<h3>The brief, as submitted${c.completed_by ? ` by ${esc(whoLabel(c.completed_by))}` : ''}</h3>
+    <div class="record">
+      <p>${esc(c.outcome)}</p>
+      ${list('now true', c.now_true, r => `<li>${esc(r)}</li>`)}
+      ${list('set aside', c.rejected, r => `<li>${esc(r.what)} — <span class="why">${esc(r.reason)}</span></li>`)}
+      ${list('supersedes', c.supersedes, r => `<li>${esc(r)}</li>`)}
+      ${list('friction', c.friction, r => `<li>${esc(r)}</li>`)}
+      ${c.knowledge_edits?.length ? `<div class="files">written to the shelf: ${c.knowledge_edits.map(esc).join(' · ')}</div>` : ''}
+    </div>
+    <div class="consequence">Accepting files this record and the study leaves the desk — the shelf keeps it. Sending it back returns the study to the queue with your reason attached.</div>
+    <div class="verdicts">
+      <button data-do="approve" data-ref="${esc(s.ref)}">Accept the brief</button>
+      <label class="field"><span>or send back</span>
+        <input data-in="reason" data-submit="revise" placeholder="what must change" aria-label="What must change"></label>
+      <button class="quiet" data-do="revise" data-ref="${esc(s.ref)}"
+        title="Returns the study to the queue for more evidence (continuation: dig-deeper).">Back for more ↺</button>
+    </div>`;
+}
+
+// A candidate the source watcher filed. It is not on the desk until you admit
+// it — which is the one decision that is invisible if the brief does not ask.
+function candidate(s) {
+  return `<div class="consequence">A source watcher filed this candidate. It reads nothing until you admit it; declining closes it for good and the reason stays on the shelf as negative knowledge.</div>
+    <div class="verdicts">
+      <button data-do="admit" data-ref="${esc(s.ref)}">Admit to the desk</button>
+      <label class="field"><span>or decline</span>
+        <input data-in="decline" data-submit="decline" placeholder="why it does not belong" aria-label="Why it does not belong"></label>
+      <button class="quiet" data-do="decline" data-ref="${esc(s.ref)}">Decline</button>
+    </div>`;
+}
+
+function held(park) {
+  if (!park) return '';
+  const external = park.cause === 'external';
+  return `<div class="held"><b>${external ? 'held until an outside event' : 'held on your decision'}</b>
+    ${esc(park.trigger)}
+    <dl>
+      ${park.handoff?.why ? `<dt>why</dt><dd>${esc(park.handoff.why)}</dd>` : ''}
+      ${park.handoff?.state_so_far ? `<dt>so far</dt><dd>${esc(park.handoff.state_so_far)}</dd>` : ''}
+      ${park.handoff?.resume_point ? `<dt>resumes at</dt><dd>${esc(park.handoff.resume_point)}</dd>` : ''}
+      ${park.handoff?.on_release ? `<dt>then</dt><dd>${esc(park.handoff.on_release)}</dd>` : ''}
+    </dl>
+    ${external ? `<div class="verdicts"><button class="quiet" data-do="unpark" data-ref="${esc(park._ref)}"
+      title="Releases the hold now. Any session may then resume it from the handoff above.">Release it now</button></div>` : ''}</div>`;
+}
+
+// In the margin: notes, the questions YOU put to the study, and its replies.
+function margin(s) {
+  const log = s.view.worklog || [];
+  const questions = new Map(log.filter(e => e.kind === 'question').map(e => [e.seq, e]));
+  const rows = [];
+  for (const e of log) {
+    if (e.kind === 'note') {
+      rows.push({ who: whoLabel(e.actor), actor: e.actor, at: e.at, text: e.body?.text || '' });
+    } else if (e.kind === 'question' && !isSession(e.actor)) {
+      const answered = log.some(a => a.kind === 'answer' && a.body?.question === e.seq);
+      rows.push({ who: whoLabel(e.actor), actor: e.actor, at: e.at, pending: !answered,
+        text: `asked: ${e.body?.prompt || ''}${answered ? '' : ' — the study has not answered yet'}` });
+    } else if (e.kind === 'answer') {
+      const q = questions.get(e.body?.question);
+      if (!q || isSession(q.actor)) continue;   // rulings live above, in decisions of record
+      rows.push({ who: whoLabel(e.actor), actor: e.actor, at: e.at,
+        text: `answered: ${e.body?.text || e.body?.choice || ''}` });
+    } else if (e.kind === 'unparked') {
+      rows.push({ who: whoLabel(e.actor), actor: e.actor, at: e.at,
+        text: `released the hold${e.body?.released_by ? ` (${e.body.released_by})` : ''} — it is back in the queue` });
+    }
+  }
+  if (!rows.length) return '';
+  return `<h3>In the margin</h3>${rows.map(r => `<div class="marginal${r.pending ? ' pending' : ''}">
+    <span class="who" title="${esc(whoTitle(r.actor))}">${esc(r.who)}</span>
+    <span>${esc(r.text)}</span><span class="when">${esc(when(r.at))}</span></div>`).join('')}`;
+}
+
+function study(s) {
+  const d = s.view.deliverable;
+  const stateWord = STATE_WORDS[d.state] || d.state.replace('_', ' ');
+  const park = d.park ? { ...d.park, _ref: d.ref } : null;
+  return `<section class="study" id="${esc(d.ref)}">
+    <div class="refline">${esc(d.ref)} · ${esc(d.kind)} · <span class="st" title="protocol state: ${esc(d.state)}">${esc(stateWord)}</span></div>
+    <h2>${esc(d.title)}</h2>
+    <div class="intent">${esc(d.intent)}</div>
+    ${gauge(d.links, s.health)}
+    ${d.status_line ? `<div class="status"><b>where it stands</b>${esc(d.status_line)}
+      ${d.next_checkpoint ? `<small>then: ${esc(d.next_checkpoint)}</small>` : ''}</div>`
+      : d.state === 'in_progress' ? `<div class="status"><b>where it stands</b><span class="said">The session holding this has not written a status line yet.</span></div>` : ''}
+    ${held(park)}
+    ${forks(s)}
+    ${decided(s)}
+    ${d.state === 'proposed' ? candidate(s) : ''}
+    ${record(s)}
+    ${d.state === 'todo' ? `<div class="consequence">Queued. The next session to ask for work takes the least-covered shelf first${d.pin ? ' — and this one is pinned to the front' : ''}.</div>
+      <div class="verdicts"><button class="quiet" data-do="${d.pin ? 'unpin' : 'pin'}" data-ref="${esc(d.ref)}"
+        title="${d.pin ? 'Returns it to the ordinary order.' : 'Puts it at the front of the queue for the next session.'}">${d.pin ? 'Unpin it' : 'Read this next'}</button></div>` : ''}
+    ${sources(d.links)}
+    ${policies(s.policies, s.project.key)}
+    ${ledger(s.view.worklog || [])}
+    ${margin(s)}
+    ${d.state === 'proposed' ? '' : `<div class="inkline">
+      <label class="field"><span>${d.state === 'in_progress' ? 'ask the study' : 'ask whoever takes it'}</span>
+        <input data-in="steer" data-submit="steer" placeholder="${d.state === 'in_progress' ? 'a question it answers at machine speed' : 'it lands in the next session’s packet'}" aria-label="Ask a question on this study"></label>
+      <button data-do="steer" data-ref="${esc(d.ref)}">Ask</button>
+    </div>`}
+    <div class="inkline">
+      <label class="field"><span>note in the margin</span>
+        <input data-in="note" data-submit="note" placeholder="context, no reply expected" aria-label="Leave a note in the margin"></label>
+      <button class="quiet" data-do="note" data-ref="${esc(d.ref)}">Note</button>
+    </div>
+  </section>`;
+}
+
+// The colophon: what this dossier is actually talking to, and in whose words.
+// §9 discovery, rendered as the back matter of a printed brief.
+function colophon() {
+  const d = state.describe;
+  if (!d) return 'Colophon unavailable — this surface did not answer <b>surface.describe</b>, so the vocabulary below is unpublished.';
+  const v = (d.projects || []).map(p => p.vocabulary).find(Boolean) || {};
+  const tb = (d.projects || []).map(p => p.rank_tiebreak).find(Boolean);
+  const row = (k, val) => val ? `<dt>${esc(k)}</dt><dd>${esc(val)}</dd>` : '';
+  return `<b>Set in the vocabulary of this deployment.</b>
+    <dl>
+      ${row('protocol', `${d.protocol?.version} (supports ${(d.protocol?.supported || []).join(', ')})`)}
+      ${row('surface', `${d.surface?.name} ${d.surface?.version || ''}`)}
+      ${row('authority', `${d.authority?.class}${(d.authority?.grants || []).length ? ` + ${d.authority.grants.length} grant(s)` : ''}${d.authority?.actor ? ` · ${d.authority.actor}` : ''}`)}
+      ${row('link types', (v.link_types || []).join(' · '))}
+      ${row('kinds', (v.kinds || []).join(' · '))}
+      ${row('policies', (v.policy_types || []).join(' · '))}
+      ${row('continuations', (v.continuations || []).join(' · '))}
+      ${row('rank tiebreak', tb ? (tb.kind === 'link-number' ? `${tb.kind} on links.${tb.type}.${tb.field} ${tb.direction || 'asc'} — the least-read shelf is worked first` : tb.kind) : 'none declared')}
+      ${row('retrieval', d.features?.knowledge_query)}
+    </dl>`;
+}
+
+function emptyState() {
+  if (state.offline && !state.at) {
+    return `<div class="empty"><h2>${esc(state.error || 'The surface did not answer.')}</h2>
+      <p>Nothing is being hidden from you — this reading room simply cannot reach its surface, so it will not
+      pretend the desk is empty.</p>
+      <p class="cite">Point it at a surface with <code>OWP_URL=http://127.0.0.1:7117 npm run brief</code>, or run
+      <code>npm run demo</code> for a briefing room over the committed catalog.</p></div>`;
+  }
+  return `<div class="empty"><h2>The desk is clear.</h2>
+    <p>Nothing is open: no study reading, none held, none awaiting your read. When a session dispatches or
+    claims a study, the brief writes itself here — every study, every fork and every ruling on one scroll.</p>
+    <p class="cite">A session starts with <code>owp register</code> and <code>owp next</code>; the shelf it
+    reads is <code>knowledge/catalog/</code>.</p></div>`;
+}
+
+// ---- painting -------------------------------------------------------------
+// A reading room must not fight the reader: the page is repainted only when
+// something actually changed, never while there is unsaved text in a field, and
+// never mid-selection — long sittings mean quoting, and a wholesale innerHTML
+// swap every few seconds silently eats both.
+
+let painted = { epigraph: '', standfirst: '', banner: '', contents: '', standing: '', main: '', colophon: '' };
+let deferred = false;
+
+const hasDraft = () => [...document.querySelectorAll('[data-in]')].some(el => el.value.trim());
+const hasSelection = () => {
+  const sel = document.getSelection();
+  return sel && !sel.isCollapsed && $('#main').contains(sel.anchorNode);
+};
+
+function paint(id, html) {
+  if (painted[id] === html) return;
+  painted[id] = html;
+  $('#' + id).innerHTML = html;
+}
+
+function render(force) {
+  const hold = !force && (hasDraft() || hasSelection());
+
+  // The stamp and the banner are painted unconditionally: how old this page is,
+  // and whether the surface is still answering, are the two things a reader must
+  // never have withheld — not even to protect their own half-typed note.
+  const right = $('#stamp-right');
+  if (state.at) {
+    right.textContent = (state.offline ? `last read ${when(state.at.toISOString())} · surface silent` : `${clock(state.at)} · live`)
+      + (hold ? ' · held' : '');
+    right.className = state.offline ? 'off' : '';
+    right.title = hold
+      ? 'The page is holding still: you have unsaved text or a selection open. It refreshes when you are done.'
+      : state.at.toISOString();
+  } else {
+    right.textContent = state.offline ? 'surface unreachable' : 'opening…';
+    right.className = state.offline ? 'off' : '';
+  }
+  paint('banner', state.offline && state.at
+    ? `<div class="banner"><b>The surface did not answer.</b>
+       <span>You are reading the brief as it stood at ${esc(clock(state.at))} — ${esc(dur(elapsedSince(state.at.toISOString())))} old. Deciding anything will fail until it answers again.</span>
+       <button class="quiet" data-do="retry">Try again</button></div>`
+    : state.truncated
+      ? `<div class="banner"><span>More than ${num(PAGE)} rows need attention; this brief shows the first ${num(PAGE)}.</span></div>`
+      : '');
+
+  if (hold) { deferred = true; return; }
+  deferred = false;
+
+  const goal = state.studies.length ? [...new Set(state.studies.map(s => s.project.goal))].join(' ') : '';
+  paint('epigraph', esc(goal));
+  paint('standfirst', standfirst());
+  paint('contents', contents());
+  paint('standing', state.studies.length ? standing() : '');
+  paint('main', state.studies.length ? state.studies.map(study).join('') : emptyState());
+  paint('colophon', colophon());
+}
+
+// ---- acting ---------------------------------------------------------------
+
+function run(t) {
+  const box = t.closest('.fork, .verdicts, .inkline, .study') || document;
+  const val = n => { const el = box.querySelector(`[data-in="${n}"]`); return el ? el.value.trim() : ''; };
+  const ref = t.dataset.ref;
+  switch (t.dataset.do) {
+    case 'retry': return void load(true);
+    case 'answer': return void act(() => call('answer', { ref, question: +t.dataset.q, choice: t.dataset.choice }),
+      'Decided. The study writes the ruling back to the shelf.');
+    case 'answer-free': { const text = val('text'); if (!text) return flash('Write the ruling first — a decision without words is not traceable in October.');
+      return void act(() => call('answer', { ref, question: +t.dataset.q, choice: 'other', text }), 'Decided, in your words.'); }
+    case 'redirect': { const text = val('text');
+      if (!text) return flash('Say why it is the wrong question — the reason is what the study re-frames from.');
+      return void act(() => call('reject', { ref, reason: text, continuation: 'reframe', event: +t.dataset.q }),
+        'Sent back — the study re-runs the fork.'); }
+    case 'steer': { const text = val('steer'); if (!text) return flash('Type the question first.');
+      return void act(() => call('event.append', { ref, kind: 'question', body: { prompt: text } }),
+        'Asked. The answer lands in the margin, and nothing stops meanwhile.'); }
+    case 'note': { const text = val('note'); if (!text) return flash('Type the note first.');
+      return void act(() => call('event.append', { ref, kind: 'note', body: { text } }),
+        'Noted — it rides into whichever session works this next.'); }
+    case 'approve': return void act(() => call('triage', { target: ref, decision: 'accept' }),
+      'Accepted. The study leaves the desk; the shelf keeps the record.');
+    case 'revise': { const reason = val('reason'); if (!reason) return flash('Say what must change — the reason goes back with it.');
+      return void act(() => call('triage', { target: ref, decision: 'reject', reason, continuation: 'dig-deeper' }),
+        'Sent back for more evidence.'); }
+    case 'admit': return void act(() => call('triage', { target: ref, decision: 'accept' }),
+      'Admitted — it joins the queue.');
+    case 'decline': { const reason = val('decline'); if (!reason) return flash('Say why — a declined candidate is negative knowledge, and the reason is the value.');
+      return void act(() => call('triage', { target: ref, decision: 'reject', reason, continuation: 'record-only' }),
+        'Declined for good; the reason stays on the shelf.'); }
+    case 'pin': return void act(() => call('work.pin', { ref, pin: 1 }), 'Pinned — the next session takes it first.');
+    case 'unpin': return void act(() => call('work.pin', { ref, pin: null }), 'Unpinned.');
+    case 'unpark': return void act(() => call('work.unpark', { ref }), 'Released — it is back in the queue.');
+  }
+}
+
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-do]');
+  if (t) run(t);
+});
+// A laptop, a long sitting, both hands on the keys: Enter commits the field.
+document.addEventListener('keydown', ev => {
+  if (ev.key !== 'Enter' || !ev.target.dataset?.submit) return;
+  ev.preventDefault();
+  const t = ev.target.closest('.fork, .verdicts, .inkline, .study')?.querySelector(`[data-do="${ev.target.dataset.submit}"]`);
+  if (t) run(t);
+});
+// A draft that clears (submitted or abandoned) lets the deferred repaint land.
+document.addEventListener('input', () => { if (deferred && !hasDraft()) render(false); });
+
+load(true);
+setInterval(() => { if (!document.hidden) load(false); }, 7000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(false); });
+</script>
+</body>
+</html>

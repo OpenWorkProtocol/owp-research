@@ -1,0 +1,37 @@
+{
+  "name": "owp-research",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Exhaustive research you can steer mid-flight \u2014 OWP's third example: a catalog of thousands in the knowledge plane, contradictions surfaced as questions, coverage as the assignment rank.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "prepublishOnly": "node -e \"throw new Error('OWP repositories are standalone examples and are not published to npm')\"",
+    "surface": "node vendor/owp-reference/src/server.ts",
+    "owp": "node vendor/owp-reference/src/cli.ts",
+    "init": "node tools/init.ts",
+    "test": "node --test 'test/**/*.test.ts'",
+    "brief": "node tools/brief.ts",
+    "demo": "node tools/demo.ts",
+    "catalog": "node tools/catalog.ts"
+  },
+  "engines": {
+    "node": ">=23.6"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OpenWorkProtocol/owp-research.git"
+  },
+  "homepage": "https://openworkprotocol.io/examples/#owp-research",
+  "bugs": { "url": "https://github.com/OpenWorkProtocol/owp-research/issues" },
+  "keywords": ["open-work-protocol", "agents", "research", "knowledge-management"],
+  "dependencies": {
+    "zod": "^4.4.3"
+  },
+  "pi": { "skills": ["./skills/"] },
+  "owp": {
+    "comment": "Standalone research deployment: an embedded, pinned reference runtime powers the local surface, CLI, tests, and demo; the source watcher ships in this repository. The briefing room remains a dossier and the corpus remains in the knowledge plane.",
+    "surface": "vendor/owp-reference",
+    "watcher": "src/reference-watcher.ts"
+  }
+}

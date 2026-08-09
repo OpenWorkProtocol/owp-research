@@ -1,0 +1,16 @@
+{
+  "name": "owp-research",
+  "version": "0.1.0",
+  "description": "Run exhaustive research sessions that compound under OWP.",
+  "author": { "name": "Open Work Protocol" },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "OWP Research",
+    "shortDescription": "OWP research agent sessions",
+    "longDescription": "Operate durable research studies with a catalog, contradiction decisions, coverage ranking, and living knowledge under OWP.",
+    "developerName": "Open Work Protocol",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": "Work as an OWP research session and follow the owp-research skill."
+  }
+}
